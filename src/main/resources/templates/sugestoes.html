@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="/css/vendor/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/vendor/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/css/indexCss.css" />
+    <link rel="stylesheet" href="/css/footerCss.css" />
+    <link rel="stylesheet" href="/css/integracao.css" />
+    <title>Sugestões — Aponte</title>
+    <link rel="icon" type="image/png" href="/img/favcon.png" />
+  </head>
+  <body>
+    <div th:replace="~{fragmentos :: cabecalho(false)}"></div>
+    <main class="container conteudo-pagina" style="max-width: 850px">
+      <h1>Contribua com o Aponte</h1>
+      <p>
+        Compartilhe informações de estabelecimentos e cardápios. A equipe
+        analisa cada sugestão antes de atualizar o cadastro.
+      </p>
+      <p id="sugestao-status" role="status" aria-live="polite"></p>
+      <div id="sugestao-acesso"></div>
+      <form id="sugestao-form" class="card card-body gap-3" hidden>
+        <div>
+          <label for="sugestao-tipo" class="form-label">Tipo de sugestão</label
+          ><select
+            id="sugestao-tipo"
+            name="tipo"
+            class="form-select"
+            required
+          ></select>
+        </div>
+        <fieldset id="novo-local">
+          <legend class="h5">Novo estabelecimento</legend>
+          <label for="sugestao-nome" class="form-label"
+            >Nome do estabelecimento</label
+          ><input
+            id="sugestao-nome"
+            name="nomeEstabelecimento"
+            class="form-control mb-3"
+            maxlength="100"
+            required
+          />
+          <label for="sugestao-endereco" class="form-label"
+            >Endereço ou localização</label
+          ><input
+            id="sugestao-endereco"
+            name="endereco"
+            class="form-control"
+            maxlength="300"
+            required
+          />
+        </fieldset>
+        <fieldset id="local-existente" hidden>
+          <legend class="h5">Estabelecimento relacionado</legend>
+          <label for="sugestao-local" class="form-label">Estabelecimento</label
+          ><select id="sugestao-local" class="form-select">
+            <option value="">Selecione um cadastro do Aponte</option>
+          </select>
+          <p class="small mt-2">
+            Para escolher um local encontrado no Google, abra o painel dele no
+            mapa e use a ação de sugestão.
+          </p>
+          <a id="sugestao-ver-mapa" href="/map.html"
+            >Escolher ou conferir no mapa</a
+          >
+        </fieldset>
+        <div>
+          <label for="sugestao-descricao" class="form-label"
+            >Descrição da sugestão</label
+          ><textarea
+            id="sugestao-descricao"
+            name="descricao"
+            class="form-control"
+            rows="6"
+            maxlength="2000"
+            required
+            aria-describedby="descricao-ajuda"
+          ></textarea
+          ><small id="descricao-ajuda"
+            >Descreva o que deseja acrescentar ou corrigir. Para cardápios,
+            informe itens, descrições e preços. Até 2.000 caracteres.</small
+          >
+        </div>
+        <button type="submit" class="btn btn-danger align-self-start">
+          Enviar sugestão
+        </button>
+      </form>
+      <a href="/perfil.html#sugestoes" class="d-inline-block mt-4"
+        >Acompanhar minhas sugestões</a
+      >
+    </main>
+    <div th:replace="~{fragmentos :: rodape}"></div>
+    <script src="/js/app.js"></script>
+    <script src="/js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="/js/sugestoes-ui.js"></script>
+    <script src="/js/sugestoes.js"></script>
+  </body>
+</html>

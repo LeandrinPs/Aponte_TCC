@@ -1,8 +1,6 @@
 "use strict";
 const { api, el, aviso } = Aponte;
-let usuarioEditado = null,
-  selecionado = null,
-  itemEditado = null;
+let usuarioEditado = null;
 let sequenciaUsuarios = 0,
   sequenciaEstabelecimentos = 0;
 async function usuarios() {
@@ -74,20 +72,20 @@ async function estabelecimentos() {
           executar: () =>
             api(`/api/admin/estabelecimentos/${e.id}`, { method: "DELETE" }),
           atualizar: async () => {
-            if (selecionado?.id === e.id) {
-              selecionado = null;
-              document.getElementById("manutencao").hidden = true;
-            }
             await estabelecimentos();
           },
           confirmacao: "Excluir este cadastro próprio e suas fotografias?",
         });
       a.append(excluir);
     }
-    const manter = el("button", "btn btn-danger", "Cardápio e avaliações");
-    manter.onclick = () =>
-      manutencao(e).catch((err) => aviso(err.message, true));
-    a.append(manter);
+    for (const [area, nome] of [
+      ["cardapios", "Cardápio"],
+      ["avaliacoes", "Avaliações"],
+    ]) {
+      const link = el("a", "btn btn-outline-danger", nome);
+      link.href = `/admin/${area}?id=${e.id}`;
+      a.append(link);
+    }
     tr.append(a);
     (e.googlePlaceId ? referencias : tabela).append(tr);
   }
@@ -103,78 +101,6 @@ async function estabelecimentos() {
       alvo.append(tr);
     }
   AdminAvisos.aplicar();
-  const id = new URLSearchParams(location.search).get("id");
-  if (id && !selecionado) {
-    const e = lista.find((e) => String(e.id) === id);
-    if (e) await manutencao(e);
-  }
-}
-async function manutencao(e) {
-  selecionado = e;
-  itemEditado = null;
-  document.getElementById("item-form").reset();
-  document.getElementById("manutencao").hidden = false;
-  document.getElementById("manutencao-titulo").textContent =
-    e.dadosProprios?.nome || e.googlePlaceId;
-  const [itens, avaliacoes] = await Promise.all([
-    api("/api/cardapios?id=" + e.id),
-    api("/api/avaliacoes?id=" + e.id),
-  ]);
-  if (selecionado?.id !== e.id) return;
-  const c = document.getElementById("admin-cardapios");
-  c.replaceChildren();
-  if (!itens.length) c.append(el("p", "", "Nenhum item cadastrado."));
-  for (const item of itens) {
-    const linha = el("div", "acao-linha border-bottom py-2");
-    linha.append(
-      el("span", "", `${item.nome} — R$ ${Number(item.preco).toFixed(2)}`),
-    );
-    const editar = el("button", "btn btn-outline-danger", "Editar item");
-    editar.onclick = () => {
-      itemEditado = item.id;
-      const f = document.getElementById("item-form");
-      for (const k of ["nome", "descricao", "preco"])
-        f.elements[k].value = item[k];
-    };
-    const excluir = el("button", "btn btn-outline-secondary", "Excluir item");
-    excluir.onclick = async () => {
-      if (!confirm("Excluir este item de cardápio?")) return;
-      try {
-        await api("/api/admin/cardapios/" + item.id, { method: "DELETE" });
-        await manutencao(e);
-        aviso("Item excluído.");
-      } catch (err) {
-        aviso(err.message, true);
-      }
-    };
-    linha.append(editar, excluir);
-    c.append(linha);
-  }
-  const av = document.getElementById("admin-avaliacoes");
-  av.replaceChildren();
-  if (!avaliacoes.length)
-    av.append(el("p", "", "Nenhuma avaliação do Aponte."));
-  for (const a of avaliacoes) {
-    const linha = el("div", "avaliacao-item");
-    linha.append(
-      el("strong", "", `${a.nota}/5 — usuário ${a.usuarioId}`),
-      el("p", "", a.comentario || "Sem comentário"),
-    );
-    const excluir = el("button", "btn btn-outline-danger", "Remover avaliação");
-    excluir.onclick = async () => {
-      if (!confirm("Remover esta avaliação?")) return;
-      try {
-        await api("/api/admin/avaliacoes/" + a.id, { method: "DELETE" });
-        await manutencao(e);
-        aviso("Avaliação removida.");
-      } catch (err) {
-        aviso(err.message, true);
-      }
-    };
-    linha.append(excluir);
-    av.append(linha);
-  }
-  document.getElementById("manutencao").scrollIntoView({ behavior: "smooth" });
 }
 document
   .getElementById("editar-usuario")
@@ -196,37 +122,6 @@ document
       Aponte.ocupado(b, false);
     }
   });
-document.getElementById("cancelar-item")?.addEventListener("click", () => {
-  itemEditado = null;
-  document.getElementById("item-form").reset();
-});
-document.getElementById("item-form")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!selecionado) return;
-  const dados = Object.fromEntries(new FormData(e.target));
-  dados.preco = Number(dados.preco);
-  const b = e.target.querySelector("button");
-  Aponte.ocupado(b, true, "Salvando…");
-  try {
-    await api(
-      itemEditado
-        ? "/api/admin/cardapios/" + itemEditado
-        : "/api/admin/cardapios",
-      {
-        method: itemEditado ? "PUT" : "POST",
-        body: itemEditado
-          ? dados
-          : { referencia: { id: selecionado.id }, dados },
-      },
-    );
-    await manutencao(selecionado);
-    aviso("Item salvo.");
-  } catch (err) {
-    aviso(err.message, true);
-  } finally {
-    Aponte.ocupado(b, false);
-  }
-});
 (async () => {
   try {
     if (document.getElementById("indicadores")) {

@@ -78,6 +78,12 @@ window.AdminAvisos = (() => {
       autohide: !acao,
       delay: erro ? 9000 : 6000,
     });
+    // Evita duas animações de fechamento sobre a mesma instância (desfazer/timeout).
+    let fechando = false;
+    toast.addEventListener("hide.bs.toast", (evento) => {
+      if (fechando) evento.preventDefault();
+      else fechando = true;
+    });
     toast.addEventListener(
       "hidden.bs.toast",
       () => {
@@ -250,3 +256,10 @@ window.AdminAvisos = (() => {
     aoRetornar: (msg) => armazenar(chaveRetorno, msg),
   };
 })();
+
+document.querySelectorAll(".admin-sidebar nav>a").forEach((a) => {
+  if (a.pathname === location.pathname) {
+    a.classList.add("ativo");
+    a.setAttribute("aria-current", "page");
+  }
+});

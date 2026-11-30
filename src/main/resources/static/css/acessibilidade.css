@@ -1,0 +1,183 @@
+.acessibilidade {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 1040;
+}
+.acessibilidade-abrir {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #b7102b;
+  color: #fff;
+  font-size: 1.5rem;
+  box-shadow: 0 3px 12px #0003;
+}
+.acessibilidade-opcoes {
+  position: absolute;
+  bottom: 58px;
+  right: 0;
+  width: min(270px, calc(100vw - 32px));
+  max-height: calc(100dvh - 120px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid #b4a7ad;
+  border-radius: 12px;
+  background: #fff;
+  color: #222;
+  box-shadow: 0 8px 28px #0003;
+}
+.acessibilidade-opcoes button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid #ad9ca4;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  padding: 9px 12px;
+  margin-top: 10px;
+}
+.acessibilidade-opcoes button[aria-pressed="true"] {
+  background: #b7102b;
+  color: #fff;
+  font-weight: 700;
+}
+.acessibilidade-indicador {
+  display: none;
+}
+.acessibilidade-opcoes button[aria-pressed="true"] .acessibilidade-indicador {
+  display: inline;
+}
+
+.acessibilidade-opcoes .acessibilidade-restaurar {
+  margin-top: 18px;
+  text-decoration: underline;
+}
+.acessibilidade :focus-visible,
+.a11y-contraste
+  :is(main, #lateral-mapa, header, footer)
+  :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid #cf8800;
+  outline-offset: 3px;
+}
+.pagina-mapa .acessibilidade {
+  top: calc(var(--altura-nav, 110px) + 14px);
+  bottom: auto;
+  right: 16px;
+}
+.pagina-mapa .acessibilidade-opcoes {
+  top: 58px;
+  bottom: auto;
+  max-height: calc(100dvh - var(--altura-nav, 110px) - 90px);
+}
+html.a11y-texto {
+  font-size: 112.5%;
+}
+.a11y-texto :is(.navbar-layout, .painel-acoes, .perfil-nav, .categorias-nav) {
+  flex-wrap: wrap;
+}
+.a11y-links :is(main, header, footer, #lateral-mapa) a {
+  text-decoration: underline !important;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 2px;
+}
+html.a11y-contraste body {
+  background: #090909;
+  color: #fff;
+}
+.a11y-contraste
+  :is(
+    .navbar-aponte,
+    .categorias-nav,
+    main,
+    .footer-aponte,
+    .perfil-cartao,
+    .perfil-sobre,
+    .perfil-nav,
+    .perfil-metricas a,
+    .card,
+    #painel-restaurante,
+    #explorar-resultados,
+    .resultados-cabecalho,
+    .painel-card,
+    .painel-header,
+    .painel-acoes,
+    .painel-notas,
+    .nota-plataforma,
+    .tab-content,
+    .voltar-resultados,
+    .resultado-restaurante,
+    .acessibilidade-opcoes,
+    .dropdown-menu
+  ) {
+  background: #111 !important;
+  color: #fff !important;
+  border-color: #eee !important;
+}
+.a11y-contraste
+  :is(main, header, footer, #lateral-mapa, .acessibilidade-opcoes)
+  :is(h1, h2, h3, h4, p, dt, dd, label, small, strong, span):not(.creditos *) {
+  color: inherit;
+}
+.a11y-contraste
+  :is(main, header, footer, #lateral-mapa)
+  :is(
+    .text-secondary,
+    .cardapio-preco,
+    .resultado-categoria,
+    .resultado-distancia
+  ) {
+  color: #fff !important;
+}
+.a11y-contraste :is(main, header, footer, #lateral-mapa) a {
+  color: #ffe37e !important;
+}
+.a11y-contraste :is(main, header, #lateral-mapa) :is(input, select, textarea) {
+  background: #111;
+  color: #fff;
+  border-color: #fff;
+}
+.a11y-contraste :is(main, header, #lateral-mapa, .acessibilidade) button {
+  border-color: #fff;
+}
+.a11y-contraste
+  :is(
+    .btn-danger,
+    .acessibilidade-abrir,
+    .acessibilidade-opcoes button[aria-pressed="true"]
+  ) {
+  background: #a60020 !important;
+  color: #fff !important;
+}
+.a11y-contraste .creditos {
+  background: #fff !important;
+  color: #222 !important;
+}
+.a11y-contraste .creditos a {
+  color: #123d73 !important;
+}
+.a11y-contraste .sugestao-estado {
+  background: #111 !important;
+  color: #fff !important;
+}
+@media (max-width: 600px) {
+  .acessibilidade {
+    right: 12px;
+    bottom: 16px;
+  }
+  .pagina-mapa .acessibilidade {
+    right: 10px;
+  }
+}
+
+@media (max-width: 800px) {
+  .pagina-mapa .voltar-resultados {
+    min-height: 76px;
+    padding-right: 76px;
+  }
+  .pagina-mapa .resultados-cabecalho h1 {
+    padding-right: 58px;
+  }
+}

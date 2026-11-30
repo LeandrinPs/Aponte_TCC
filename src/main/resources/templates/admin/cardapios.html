@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="/css/vendor/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/vendor/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/css/indexCss.css" />
+    <link rel="stylesheet" href="/css/footerCss.css" />
+    <link rel="stylesheet" href="/css/integracao.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <title>Gerenciar cardápios — Aponte</title>
+    <link rel="icon" type="image/png" href="/img/logo1.png" />
+  </head>
+  <body class="admin-layout" th:attr="data-area=${adminArea}">
+    <div th:replace="~{fragmentos :: menuAdmin}"></div>
+    <main class="admin-pagina">
+      <span class="text-danger">ADMINISTRAÇÃO</span>
+      <h1>Gerenciar cardápios</h1>
+      <p>Itens próprios do Aponte. As alterações não são enviadas ao Google.</p>
+      <p id="admin-status" role="status" aria-live="polite"></p>
+      <label for="estabelecimento-selecionado" class="form-label"
+        >Estabelecimento</label
+      >
+      <select id="estabelecimento-selecionado" class="form-select mb-3">
+        <option value="">Selecione um estabelecimento</option>
+      </select>
+      <p id="origem-conteudo" class="small"></p>
+
+      <section
+        id="conteudo-selecionado"
+        hidden
+        aria-labelledby="cardapio-titulo"
+      >
+        <div
+          class="d-flex flex-wrap justify-content-between gap-2 align-items-center"
+        >
+          <h2 id="cardapio-titulo" class="h4"></h2>
+          <button id="novo-item" class="btn btn-danger" type="button">
+            Adicionar item
+          </button>
+        </div>
+        <p id="quantidade-itens" role="status"></p>
+        <div id="admin-cardapios"></div>
+      </section>
+      <div
+        class="modal fade"
+        id="item-modal"
+        tabindex="-1"
+        aria-labelledby="item-titulo"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2 id="item-titulo" class="modal-title h5">Novo item</h2>
+              <button
+                class="btn-close"
+                type="button"
+                data-bs-dismiss="modal"
+                aria-label="Fechar formulário"
+              ></button>
+            </div>
+            <form id="item-form">
+              <div class="modal-body">
+                <p id="item-estabelecimento" class="fw-semibold"></p>
+                <label for="item-nome" class="form-label">Nome</label
+                ><input
+                  id="item-nome"
+                  name="nome"
+                  class="form-control mb-3"
+                  maxlength="50"
+                  required
+                />
+                <label for="item-descricao" class="form-label">Descrição</label
+                ><textarea
+                  id="item-descricao"
+                  name="descricao"
+                  class="form-control mb-3"
+                  maxlength="500"
+                  rows="3"
+                  required
+                ></textarea>
+                <label for="item-preco" class="form-label">Preço (R$)</label
+                ><input
+                  id="item-preco"
+                  name="preco"
+                  class="form-control"
+                  inputmode="decimal"
+                  pattern="[0-9]{1,8}([,.][0-9]{1,2})?"
+                  placeholder="39,90"
+                  required
+                  aria-describedby="preco-ajuda"
+                /><small id="preco-ajuda"
+                  >Valor igual ou maior que zero, com até duas casas
+                  decimais.</small
+                >
+                <p
+                  id="item-status"
+                  role="status"
+                  class="mensagem-erro mt-2"
+                ></p>
+              </div>
+              <div class="modal-footer">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  data-bs-dismiss="modal"
+                >
+                  Cancelar</button
+                ><button type="submit" class="btn btn-danger">
+                  Salvar item
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="/js/app.js"></script>
+    <script src="/js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="/js/admin-avisos.js"></script>
+    <script src="/js/admin-lugares.js"></script>
+    <script src="/js/admin-cardapios.js"></script>
+  </body>
+</html>

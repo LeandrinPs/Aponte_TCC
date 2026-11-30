@@ -582,6 +582,33 @@ window.Aponte = (() => {
       }
     });
   document.addEventListener("DOMContentLoaded", () => {
+    sessao
+      .then((s) => {
+        if (!s.autenticado || s.administrador) return;
+        try {
+          const retorno = sessionStorage.getItem("aponte.sugestao-retorno");
+          if (!retorno) return;
+          sessionStorage.removeItem("aponte.sugestao-retorno");
+          const u = new URL(retorno, location.origin);
+          if (
+            u.origin === location.origin &&
+            u.pathname === "/sugestoes.html" &&
+            location.pathname !== u.pathname
+          )
+            location.replace(u.pathname + u.search);
+        } catch {}
+      })
+      .catch(() => {});
+
+    if (!document.body.classList.contains("admin-layout")) {
+      const estilo = document.createElement("link");
+      estilo.rel = "stylesheet";
+      estilo.href = "/css/acessibilidade.css";
+      const script = document.createElement("script");
+      script.src = "/js/acessibilidade.js";
+      document.head.append(estilo, script);
+    }
+
     navegacao();
     const c = document.getElementById("estabelecimentos-inicio");
     if (c)
