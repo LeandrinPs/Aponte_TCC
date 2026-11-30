@@ -62,6 +62,16 @@ public class PaginasController {
     return "entra";
   }
 
+  @GetMapping("/sugestoes.html")
+  String sugestoes() {
+    return "sugestoes";
+  }
+
+  @GetMapping("/admin/sugestoes")
+  String sugestoesAdmin() {
+    return "admin/sugestoes";
+  }
+
   @GetMapping("/perfil.html")
   String perfil() {
     return "perfil";
@@ -107,11 +117,14 @@ public class PaginasController {
     return "admin/estabelecimentos";
   }
 
-  @GetMapping({"/admin/avaliacoes", "/admin/cardapios"})
-  String conteudos(jakarta.servlet.http.HttpServletRequest request, Model model) {
-    model.addAttribute(
-        "adminArea", request.getRequestURI().endsWith("avaliacoes") ? "avaliacoes" : "cardapios");
-    return "admin/estabelecimentos";
+  @GetMapping("/admin/cardapios")
+  String cardapios() {
+    return "admin/cardapios";
+  }
+
+  @GetMapping("/admin/avaliacoes")
+  String avaliacoes() {
+    return "admin/avaliacoes";
   }
 
   @GetMapping("/admin/estabelecimentos/novo")

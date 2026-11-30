@@ -28,6 +28,7 @@ public class UsuarioService {
   private final PasswordEncoder senhas;
   private final AcessoAtual acesso;
   private final ImagensService imagens;
+  private final SugestaoRepository sugestoes;
 
   @Transactional
   public UsuarioDTO cadastrar(@NotNull @Valid UsuarioCadastroDTO dados) {
@@ -103,7 +104,8 @@ public class UsuarioService {
             + f
             + " favoritos e "
             + a
-            + " avaliações serão removidos. Dados de outras contas serão preservados.",
+            + " avaliações serão removidos. A autoria das sugestões será desvinculada, mantendo o"
+            + " histórico. Dados de outras contas serão preservados.",
         f,
         a,
         0);
@@ -115,6 +117,8 @@ public class UsuarioService {
     Usuario usuario = exigirParaAtualizar(id);
     Persistencia.executar(
         () -> {
+          sugestoes.findByUsuario_IdOrderByCriadoEmDescIdDesc(id).forEach(s -> s.setUsuario(null));
+          sugestoes.flush();
           favoritos.deleteByUsuario_Id(id);
           avaliacoes.deleteByUsuario_Id(id);
           usuarios.delete(usuario);

@@ -26,6 +26,7 @@ public class EstabelecimentosService {
   private final CardapioRepository cardapios;
   private final AcessoAtual acesso;
   private final ImagensService imagens;
+  private final SugestaoRepository sugestoes;
 
   public List<ResumoEstabelecimentoDTO> resumosProprios() {
     return avaliacoes.resumirProprios();
@@ -55,7 +56,9 @@ public class EstabelecimentosService {
     return new EstadoExclusaoDTO(
         vinculos.isEmpty(),
         vinculos.isEmpty()
-            ? "Cadastro próprio sem vínculos. A exclusão removerá também suas fotografias."
+            ? "Cadastro próprio sem favoritos, avaliações ou itens de cardápio. A exclusão removerá"
+                  + " suas fotografias. Sugestões permanecerão no histórico, desvinculadas do"
+                  + " cadastro."
             : "Não é possível excluir: "
                 + String.join(", ", vinculos)
                 + ". Remova esses vínculos antes de excluir o estabelecimento.",
@@ -222,6 +225,8 @@ public class EstabelecimentosService {
     if (!estado.permitida()) throw new ConflitoException(estado.mensagem());
     Persistencia.executar(
         () -> {
+          sugestoes.findByEstabelecimento_Id(id).forEach(s -> s.setEstabelecimento(null));
+          sugestoes.flush();
           estabelecimentos.delete(entidade);
           estabelecimentos.flush();
         });
