@@ -1,12 +1,13 @@
+const cfg = require("./configuracao.cjs");
 // Teste de contrato do JavaScript. Usa um substituto explícito do SDK, não valida a API Google real.
 const { chromium, expect } = require("playwright/test");
-if (process.env.APONTE_E2E_BANCO_ISOLADO !== "SIM")
+if (cfg.APONTE_E2E_BANCO_ISOLADO !== "SIM")
   throw new Error("Use somente banco isolado: APONTE_E2E_BANCO_ISOLADO=SIM");
-if (!process.env.APONTE_E2E_ADMIN_LOGIN || !process.env.APONTE_E2E_ADMIN_SENHA)
+if (!cfg.APONTE_E2E_ADMIN_LOGIN || !cfg.APONTE_E2E_ADMIN_SENHA)
   throw new Error("Informe as credenciais administrativas do ambiente isolado");
 (async () => {
   const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
+    executablePath: cfg.CHROMIUM_EXECUTABLE_PATH || undefined,
     headless: true,
     args: ["--no-sandbox"],
   });
@@ -132,7 +133,7 @@ if (!process.env.APONTE_E2E_ADMIN_LOGIN || !process.env.APONTE_E2E_ADMIN_SENHA)
   // Evita uma chamada externa durante o teste que usa explicitamente o SDK substituto.
   await context.route("https://maps.googleapis.com/**", (r) => r.abort());
   const page = await context.newPage(),
-    base = process.env.BASE_URL || "http://127.0.0.1:8080";
+    base = cfg.BASE_URL || "http://127.0.0.1:8080";
   const ir = (p) => page.goto(base + p, { waitUntil: "domcontentloaded" });
   const login = async (usuario, senha) => {
     await ir("/entra.html");
@@ -145,10 +146,7 @@ if (!process.env.APONTE_E2E_ADMIN_LOGIN || !process.env.APONTE_E2E_ADMIN_SENHA)
   const email = "mapa-" + Date.now() + "@teste.test",
     senha = "SenhaMapaTeste123!";
   try {
-    await login(
-      process.env.APONTE_E2E_ADMIN_LOGIN,
-      process.env.APONTE_E2E_ADMIN_SENHA,
-    );
+    await login(cfg.APONTE_E2E_ADMIN_LOGIN, cfg.APONTE_E2E_ADMIN_SENHA);
     local = await page.evaluate(
       async (nome) =>
         Aponte.api("/api/admin/estabelecimentos", {
@@ -332,10 +330,7 @@ if (!process.env.APONTE_E2E_ADMIN_LOGIN || !process.env.APONTE_E2E_ADMIN_SENHA)
   } finally {
     if (usuario || local) {
       try {
-        await login(
-          process.env.APONTE_E2E_ADMIN_LOGIN,
-          process.env.APONTE_E2E_ADMIN_SENHA,
-        );
+        await login(cfg.APONTE_E2E_ADMIN_LOGIN, cfg.APONTE_E2E_ADMIN_SENHA);
         await page.evaluate(
           async ({ usuario, local }) => {
             if (usuario)

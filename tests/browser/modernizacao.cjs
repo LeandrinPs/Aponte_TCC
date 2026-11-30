@@ -1,14 +1,15 @@
-// Fluxos reais do Spring/MySQL e da interface. O SDK Google não é substituído neste arquivo.
+const cfg = require("./configuracao.cjs");
+// Fluxos reais do Spring, banco de testes e interface. O SDK Google não é substituído neste arquivo.
 const { chromium, expect } = require("playwright/test");
 const fs = require("fs"),
   path = require("path");
-if (process.env.APONTE_E2E_BANCO_ISOLADO !== "SIM")
+if (cfg.APONTE_E2E_BANCO_ISOLADO !== "SIM")
   throw new Error("Use um banco isolado: APONTE_E2E_BANCO_ISOLADO=SIM");
-if (!process.env.APONTE_E2E_ADMIN_LOGIN || !process.env.APONTE_E2E_ADMIN_SENHA)
+if (!cfg.APONTE_E2E_ADMIN_LOGIN || !cfg.APONTE_E2E_ADMIN_SENHA)
   throw new Error("Configure as credenciais do administrador de teste");
 (async () => {
   const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
+    executablePath: cfg.CHROMIUM_EXECUTABLE_PATH || undefined,
     headless: true,
     args: ["--no-sandbox"],
   });
@@ -16,7 +17,7 @@ if (!process.env.APONTE_E2E_ADMIN_LOGIN || !process.env.APONTE_E2E_ADMIN_SENHA)
       viewport: { width: 1440, height: 1000 },
     }),
     page = await context.newPage();
-  const base = process.env.BASE_URL || "http://127.0.0.1:8080",
+  const base = cfg.BASE_URL || "http://127.0.0.1:8080",
     art = path.join(__dirname, "artifacts");
   fs.mkdirSync(art, { recursive: true });
   const foto = (n) =>
@@ -75,10 +76,7 @@ if (!process.env.APONTE_E2E_ADMIN_LOGIN || !process.env.APONTE_E2E_ADMIN_SENHA)
       path: path.join(art, "moderno-login.png"),
       fullPage: true,
     });
-    await login(
-      process.env.APONTE_E2E_ADMIN_LOGIN,
-      process.env.APONTE_E2E_ADMIN_SENHA,
-    );
+    await login(cfg.APONTE_E2E_ADMIN_LOGIN, cfg.APONTE_E2E_ADMIN_SENHA);
     await expect(page.locator("#indicadores .indicador")).toHaveCount(6);
     await expect(page.locator("#distribuicao")).not.toBeEmpty();
     for (const route of [
@@ -333,10 +331,7 @@ if (!process.env.APONTE_E2E_ADMIN_LOGIN || !process.env.APONTE_E2E_ADMIN_SENHA)
       "Desktop/mobile: ausência de overflow, galeria e menu acessíveis, nenhum erro JavaScript; remoção do avatar passou.",
     );
     await sair();
-    await login(
-      process.env.APONTE_E2E_ADMIN_LOGIN,
-      process.env.APONTE_E2E_ADMIN_SENHA,
-    );
+    await login(cfg.APONTE_E2E_ADMIN_LOGIN, cfg.APONTE_E2E_ADMIN_SENHA);
     await expect(page.locator("#distribuicao .barra-origem")).toBeVisible();
     await page.screenshot({
       path: path.join(art, "moderno-dashboard.png"),
@@ -355,10 +350,7 @@ if (!process.env.APONTE_E2E_ADMIN_LOGIN || !process.env.APONTE_E2E_ADMIN_SENHA)
     throw e;
   } finally {
     try {
-      await login(
-        process.env.APONTE_E2E_ADMIN_LOGIN,
-        process.env.APONTE_E2E_ADMIN_SENHA,
-      );
+      await login(cfg.APONTE_E2E_ADMIN_LOGIN, cfg.APONTE_E2E_ADMIN_SENHA);
       if (!usuario) {
         const u = (await api("/api/admin/usuarios")).find(
           (u) => u.email === email,
