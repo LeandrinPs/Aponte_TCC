@@ -43,6 +43,10 @@ window.initMapaCadastro = async () => {
       form.elements.latitude.value = e.latLng.lat().toFixed(6);
       form.elements.longitude.value = e.latLng.lng().toFixed(6);
       posicionar();
+      GeocodificacaoCadastro.consultar({
+        lat: e.latLng.lat(),
+        lng: e.latLng.lng(),
+      });
     });
   } catch (e) {
     Aponte.aviso(

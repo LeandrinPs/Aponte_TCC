@@ -7,6 +7,7 @@ function aba() {
     "avaliacoes",
     "favoritos",
     "configuracoes",
+    "sugestoes",
   ].includes(location.hash.slice(1))
     ? location.hash.slice(1)
     : "visao-geral";

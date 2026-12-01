@@ -14,6 +14,7 @@ async function initMap() {
       clickableIcons: true,
     });
     window.map = map;
+    RotasAponte.iniciar(map);
     document.getElementById("mapa-status").textContent = "";
     document.getElementById("mapa-carregando").hidden = true;
 
@@ -179,6 +180,7 @@ async function obterLocalizacao() {
       console.log("Longitude:", pos.lng);
       console.log("Precisão:", position.coords.accuracy, "metros");
 
+      RotasAponte.registrarLocalizacao(pos);
       map.setCenter(pos);
       map.setZoom(17);
 
@@ -470,6 +472,7 @@ async function mostrarMarcadoresProprios() {
   await sincronizarMarcadores(resultadosVisiveis());
 }
 function voltarResultados() {
+  RotasAponte.limpar();
   if (marcadorPesquisa) {
     marcadorPesquisa.map = null;
     marcadorPesquisa = null;
@@ -609,6 +612,7 @@ function prepararFiltros() {
 prepararFiltros();
 function iniciarPainel(ref, nome, origem, categoria) {
   const seq = ++sequenciaPainel;
+  RotasAponte.limpar();
   if (marcadorPesquisa) {
     marcadorPesquisa.map = null;
     marcadorPesquisa = null;
@@ -630,6 +634,7 @@ function iniciarPainel(ref, nome, origem, categoria) {
   document.getElementById("resumo-avaliacoes").textContent = "Carregando…";
   document.getElementById("avaliacao-acesso").replaceChildren();
   Aponte.galeria(document.getElementById("area-foto"), [], false, categoria);
+  ComunidadePainel.preparar(ref);
   document.getElementById("nome-restaurante").textContent = nome;
   document.getElementById("origem-restaurante").textContent = origem;
   for (const id of [
@@ -661,6 +666,13 @@ function rota(nome, lat, lng, placeId) {
     ...(placeId ? { destination_place_id: placeId } : {}),
   });
   document.getElementById("rota-restaurante").href = u.href;
+  RotasAponte.selecionar({
+    id: selecionadoRef?.id,
+    googlePlaceId: placeId,
+    nome,
+    lat,
+    lng,
+  });
 }
 async function abrirProprio(e) {
   const d = e.dadosProprios,
@@ -672,7 +684,7 @@ async function abrirProprio(e) {
     );
   document.getElementById("endereco-restaurante").textContent =
     Aponte.endereco(d);
-  document.getElementById("descricao-propria").textContent = d.descricao;
+  ComunidadePainel.sobre({ id: e.id }, d);
   document.getElementById("tipo-restaurante").textContent = (
     Aponte.categorias[d.categoria] || Aponte.categorias.restaurantes
   ).nome;
@@ -749,6 +761,7 @@ async function abrirPainel(restaurante) {
           : "Sem avaliações disponíveis no Google";
       document.getElementById("tipo-restaurante").textContent =
         Aponte.classificar(p).nome;
+      ComunidadePainel.sobre(ref, null, p);
       Aponte.galeria(
         document.getElementById("area-foto"),
         p.photos,
@@ -806,7 +819,13 @@ async function carregarInteracoes(ref, seq) {
   try {
     const q = Aponte.consulta(ref);
     const [cardapio, lista, resumo, sessao] = await Promise.all([
-      Aponte.api("/api/cardapios?" + q),
+      Aponte.api("/api/cardapios?" + q)
+        .then((itens) => {
+          if (seq === sequenciaPainel) ComunidadePainel.cardapio(ref, itens);
+        })
+        .catch(() => {
+          if (seq === sequenciaPainel) ComunidadePainel.falhaCardapio();
+        }),
       Aponte.api("/api/avaliacoes?" + q),
       Aponte.api("/api/avaliacoes/resumo?" + q),
       Aponte.sessao,
@@ -815,28 +834,6 @@ async function carregarInteracoes(ref, seq) {
     if (ref.id != null) {
       resumoProprios.set(String(ref.id), resumo);
       atualizarResultados();
-    }
-    const c = document.getElementById("itens-cardapio");
-    c.replaceChildren();
-    if (!cardapio.length)
-      c.append(
-        Aponte.el("p", "", "Nenhum item de cardápio cadastrado no Aponte."),
-      );
-    for (const item of cardapio) {
-      const bloco = Aponte.el("div", "border-bottom py-2");
-      bloco.append(
-        Aponte.el("strong", "", item.nome),
-        Aponte.el("p", "", item.descricao),
-        Aponte.el(
-          "span",
-          "",
-          new Intl.NumberFormat("pt-BR", {
-            style: "currency",
-            currency: "BRL",
-          }).format(item.preco),
-        ),
-      );
-      c.append(bloco);
     }
     document.getElementById("media-aponte").textContent = resumo.quantidade
       ? Number(resumo.media).toLocaleString("pt-BR", {
@@ -893,8 +890,6 @@ async function carregarInteracoes(ref, seq) {
       Aponte.aviso(e.message, true, "acao-status");
       document.getElementById("resumo-avaliacoes").textContent =
         "Avaliações do Aponte indisponíveis.";
-      document.getElementById("itens-cardapio").textContent =
-        "Não foi possível carregar o cardápio.";
     }
   }
 }

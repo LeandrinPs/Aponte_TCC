@@ -432,3 +432,51 @@ a {
   font-size: 0.75rem;
   font-weight: 400;
 }
+
+.cardapio-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--borda, #ddd);
+  overflow-wrap: anywhere;
+}
+.cardapio-item p {
+  margin: 6px 0 8px;
+  white-space: pre-wrap;
+}
+.cardapio-preco {
+  color: #b5162b;
+  font-weight: 700;
+  display: block;
+}
+
+.texto-preservado {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sugestao-cartao {
+  overflow-wrap: anywhere;
+}
+.sugestao-estado {
+  align-self: start;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid;
+}
+.sugestao-estado.pendente {
+  color: #785200;
+  background: #fff8df;
+}
+.sugestao-estado.aprovada {
+  color: #165635;
+  background: #e8f5eb;
+}
+.sugestao-estado.recusada {
+  color: #a01c2e;
+  background: #fff0f1;
+}

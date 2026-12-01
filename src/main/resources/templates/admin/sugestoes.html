@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="/css/vendor/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/vendor/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/css/indexCss.css" />
+    <link rel="stylesheet" href="/css/footerCss.css" />
+    <link rel="stylesheet" href="/css/integracao.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <title>Sugestões — Aponte</title>
+    <link rel="icon" type="image/png" href="/img/logo1.png" />
+  </head>
+  <body class="admin-layout" th:attr="data-area=${adminArea}">
+    <div th:replace="~{fragmentos :: menuAdmin}"></div>
+    <main class="admin-pagina">
+      <span class="text-danger">ADMINISTRAÇÃO</span>
+      <h1>Sugestões</h1>
+      <p>
+        Aprovar registra a análise. Cadastros e cardápios devem ser atualizados
+        manualmente nas áreas correspondentes; nenhuma alteração é aplicada
+        automaticamente.
+      </p>
+      <p id="admin-status" role="status" aria-live="polite"></p>
+      <label for="sugestoes-estado" class="form-label">Estado</label
+      ><select id="sugestoes-estado" class="form-select mb-4">
+        <option value="PENDENTE">Pendentes</option>
+        <option value="APROVADA">Aprovadas</option>
+        <option value="RECUSADA">Recusadas</option>
+        <option value="">Todas</option>
+      </select>
+      <div id="admin-sugestoes" aria-live="polite"></div>
+    </main>
+    <script src="/js/app.js"></script>
+    <script src="/js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="/js/admin-avisos.js"></script>
+    <script src="/js/sugestoes-ui.js"></script>
+    <script src="/js/admin-sugestoes.js"></script>
+  </body>
+</html>

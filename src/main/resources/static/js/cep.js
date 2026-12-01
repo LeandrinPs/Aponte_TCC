@@ -1,93 +1,108 @@
-
-document.addEventListener("DOMContentLoaded", () => {
-
-    const campoCep = document.getElementById("cep");
-
-    if (!campoCep) return;
-
-    campoCep.addEventListener("input", () => {
-
-        // Mantém somente os números
-        let cep = campoCep.value.replace(/\D/g, "");
-
-        // Limita a 8 dígitos
-        campoCep.value = cep.slice(0, 8);
-
-        // Consulta somente quando tiver 8 números
-        if (cep.length === 8) {
-            buscarCep(cep);
-        }
-
-    });
-
-});
-
-async function buscarCep(cep) {
-
-    const rua = document.getElementById("rua");
-    const bairro = document.getElementById("bairro");
-    const cidade = document.getElementById("cidade");
-    const estado = document.getElementById("estado");
-
+"use strict";
+// Uma revisão comum invalida consultas anteriores ao mudar CEP, coordenadas ou campos manualmente.
+window.EnderecoCadastro = (() => {
+  let revisao = 0,
+    controlador;
+  function invalidar() {
+    revisao++;
+    controlador?.abort();
+    controlador = null;
+    return revisao;
+  }
+  for (const id of [
+    "cep",
+    "rua",
+    "numero",
+    "bairro",
+    "cidade",
+    "estado",
+    "latitude",
+    "longitude",
+  ]) {
+    document.getElementById(id)?.addEventListener("input", invalidar);
+  }
+  function atual(seq) {
+    return seq === revisao;
+  }
+  function aviso(texto) {
+    const n = document.getElementById("endereco-status");
+    if (n) n.textContent = texto;
+  }
+  async function cep(valor) {
+    const seq = invalidar(),
+      codigo = String(valor).replace(/\D/g, "");
+    if (codigo.length !== 8) return;
+    controlador = new AbortController();
+    aviso("Consultando CEP…");
     try {
-
-        const response = await fetch(
-            `https://viacep.com.br/ws/${cep}/json/`
+      const response = await fetch(`https://viacep.com.br/ws/${codigo}/json/`, {
+        signal: controlador.signal,
+      });
+      if (!response.ok) throw new Error("CEP indisponível");
+      const dados = await response.json();
+      if (!atual(seq)) return;
+      if (dados.erro) {
+        aviso("CEP não encontrado. Preencha o endereço manualmente.");
+        return;
+      }
+      const novos = {
+        cep: (dados.cep || codigo).replace(/\D/g, ""),
+        rua: dados.logradouro || "",
+        bairro: dados.bairro || "",
+        cidade: dados.localidade || "",
+        estado: dados.uf || "",
+      };
+      const ocupados = Object.entries(novos).some(
+        ([k, v]) =>
+          k !== "cep" &&
+          v &&
+          document.getElementById(k)?.value &&
+          document.getElementById(k).value !== v,
+      );
+      if (
+        ocupados &&
+        !window.confirm(
+          "Substituir os campos de endereço preenchidos pelos dados deste CEP? O número será preservado.",
+        )
+      ) {
+        aviso("Preenchimento cancelado. Seus dados foram preservados.");
+        return;
+      }
+      for (const [k, v] of Object.entries(novos))
+        if (v && document.getElementById(k))
+          document.getElementById(k).value = v;
+      aviso(
+        "Endereço preenchido pelo ViaCEP. Confira os dados e informe o número.",
+      );
+    } catch (e) {
+      if (atual(seq) && e.name !== "AbortError")
+        aviso(
+          "Não foi possível consultar o CEP. Você pode preencher o endereço manualmente.",
         );
-
-        if (!response.ok) {
-            throw new Error("Erro na consulta do CEP.");
-        }
-
-        const dados = await response.json();
-
-        if (dados.erro) {
-            alert("CEP não encontrado.");
-            return;
-        }
-
-        // Preenche automaticamente os campos
-        rua.value = dados.logradouro || "";
-        bairro.value = dados.bairro || "";
-        cidade.value = dados.localidade || "";
-        estado.value = dados.uf || "";
-
-    } catch (error) {
-
-        console.error("Erro ao buscar CEP:", error);
-
     }
-
+  }
+  return { invalidar, atual, aviso, cep };
+})();
+function buscarCep(cep) {
+  return EnderecoCadastro.cep(cep);
 }
-
+document.addEventListener("DOMContentLoaded", () => {
+  const campo = document.getElementById("cep");
+  campo?.addEventListener("input", () => {
+    campo.value = campo.value.replace(/\D/g, "").slice(0, 8);
+    if (campo.value.length === 8) buscarCep(campo.value);
+  });
+});
 function configurarCoordenadas(id) {
-
-    const campo = document.getElementById(id);
-
-    if (!campo) return;
-
-    campo.addEventListener("input", () => {
-
-        // Permite somente números, ponto e sinal negativo
-        let valor = campo.value.replace(/[^0-9.-]/g, "");
-
-        // Permite somente um sinal negativo no início
-        valor = valor.replace(/-/g, "");
-
-        if (campo.value.startsWith("-")) {
-            valor = "-" + valor;
-        }
-
-        // Permite somente um ponto decimal
-        const partes = valor.split(".");
-
-        if (partes.length > 2) {
-            valor = partes[0] + "." + partes.slice(1).join("");
-        }
-
-        campo.value = valor;
-    });
+  const campo = document.getElementById(id);
+  if (!campo) return;
+  campo.addEventListener("input", () => {
+    let valor = campo.value.replace(/[^0-9.-]/g, "").replace(/-/g, "");
+    if (campo.value.startsWith("-")) valor = "-" + valor;
+    const partes = valor.split(".");
+    if (partes.length > 2) valor = partes[0] + "." + partes.slice(1).join("");
+    campo.value = valor;
+  });
 }
-
 configurarCoordenadas("latitude");
 configurarCoordenadas("longitude");

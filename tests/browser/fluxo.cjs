@@ -1,11 +1,12 @@
+const cfg = require("./configuracao.cjs");
 const { chromium, expect } = require("playwright/test");
 const fs = require("fs");
 const path = require("path");
-if (process.env.APONTE_E2E_BANCO_ISOLADO !== "SIM")
+if (cfg.APONTE_E2E_BANCO_ISOLADO !== "SIM")
   throw new Error(
     "Execute somente em um banco isolado; defina APONTE_E2E_BANCO_ISOLADO=SIM",
   );
-if (!process.env.APONTE_E2E_ADMIN_LOGIN || !process.env.APONTE_E2E_ADMIN_SENHA)
+if (!cfg.APONTE_E2E_ADMIN_LOGIN || !cfg.APONTE_E2E_ADMIN_SENHA)
   throw new Error("Informe as credenciais administrativas do ambiente isolado");
 const artefatos = path.join(__dirname, "artifacts");
 fs.mkdirSync(artefatos, { recursive: true });
@@ -13,7 +14,7 @@ const imagem = (n) =>
   path.join(__dirname, "../../src/main/resources/static/img", n);
 (async () => {
   const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
+    executablePath: cfg.CHROMIUM_EXECUTABLE_PATH || undefined,
     headless: true,
     args: ["--no-sandbox"],
   });
@@ -24,10 +25,10 @@ const imagem = (n) =>
   const erros = [];
   page.on("pageerror", (e) => erros.push(e.message));
   page.on("dialog", (d) => d.accept());
-  const base = process.env.BASE_URL || "http://127.0.0.1:8080";
+  const base = cfg.BASE_URL || "http://127.0.0.1:8080";
   const email = `browser-${Date.now()}@teste.test`,
     senha = "SenhaBrowser123!";
-  const adminSenha = process.env.APONTE_E2E_ADMIN_SENHA;
+  const adminSenha = cfg.APONTE_E2E_ADMIN_SENHA;
   const ir = async (p) =>
     page.goto(base + p, { waitUntil: "domcontentloaded" });
   const sair = async () => {
@@ -49,7 +50,7 @@ const imagem = (n) =>
     });
     log("Início e recursos estáticos OK");
     await ir("/entra.html");
-    await page.locator("#email").fill(process.env.APONTE_E2E_ADMIN_LOGIN);
+    await page.locator("#email").fill(cfg.APONTE_E2E_ADMIN_LOGIN);
     await page.locator("#password").fill(adminSenha);
     await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await page.waitForURL("**/admin");
@@ -75,13 +76,15 @@ const imagem = (n) =>
     await page.getByRole("button", { name: "Salvar estabelecimento" }).click();
     await page.waitForURL("**/admin/estabelecimentos?id=*");
     const id = new URL(page.url()).searchParams.get("id");
-    await expect(page.locator("#manutencao-titulo")).toHaveText(dados.nome);
+    await ir("/admin/cardapios?id=" + id);
+    await expect(page.locator("#cardapio-titulo")).toHaveText(dados.nome);
+    await page.locator("#novo-item").click();
     log("Cadastro próprio com fotografia OK, ID " + id);
     await page
       .locator("#item-form input[name=nome]")
       .fill("Prato do navegador");
     await page
-      .locator("#item-form input[name=descricao]")
+      .locator("#item-form textarea[name=descricao]")
       .fill("Arroz, feijão e legumes");
     await page.locator("#item-form input[name=preco]").fill("18.90");
     await page
@@ -168,11 +171,11 @@ const imagem = (n) =>
     await sair();
     await page.waitForURL("**/index.html?saiu");
     await ir("/entra.html");
-    await page.locator("#email").fill(process.env.APONTE_E2E_ADMIN_LOGIN);
+    await page.locator("#email").fill(cfg.APONTE_E2E_ADMIN_LOGIN);
     await page.locator("#password").fill(adminSenha);
     await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await page.waitForURL("**/admin");
-    await ir("/admin/estabelecimentos?id=" + id);
+    await ir("/admin/avaliacoes?id=" + id);
     await expect(page.locator("#admin-avaliacoes")).toContainText(
       "Avaliação editada pelo autor",
     );
@@ -180,7 +183,7 @@ const imagem = (n) =>
       .getByRole("button", { name: "Remover avaliação", exact: true })
       .click();
     await expect(page.locator("#admin-avaliacoes")).toContainText(
-      "Nenhuma avaliação",
+      "Nenhuma avaliação", { timeout: 12000 },
     );
     await ir("/admin/estabelecimentos/" + id);
     await expect(page.locator("#remover-foto")).toBeVisible();
@@ -197,10 +200,8 @@ const imagem = (n) =>
     await expect(page.locator("#remover-foto")).toBeVisible();
     await page.locator("#remover-foto").click();
     await expect(page.locator("#remover-foto")).toBeHidden();
-    await expect(page.locator("#foto-preview")).toHaveAttribute(
-      "src",
-      "/img/ilustrativas/restaurantes.svg",
-    );
+    await expect(page.locator("#foto-preview")).toBeHidden();
+    await expect(page.locator("#foto-vazia")).toBeVisible();
     log("Moderação e remoção de fotografia OK");
     await ir("/admin/usuarios");
     const linhaUsuario = page

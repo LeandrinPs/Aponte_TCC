@@ -1,18 +1,16 @@
+const cfg = require("./configuracao.cjs");
 const { chromium, expect } = require("playwright/test");
 const fs = require("fs"),
   path = require("path");
 async function iniciar() {
-  if (process.env.APONTE_E2E_BANCO_ISOLADO !== "SIM")
+  if (cfg.APONTE_E2E_BANCO_ISOLADO !== "SIM")
     throw new Error(
       "Use somente um banco isolado: APONTE_E2E_BANCO_ISOLADO=SIM",
     );
-  if (
-    !process.env.APONTE_E2E_ADMIN_LOGIN ||
-    !process.env.APONTE_E2E_ADMIN_SENHA
-  )
+  if (!cfg.APONTE_E2E_ADMIN_LOGIN || !cfg.APONTE_E2E_ADMIN_SENHA)
     throw new Error("Informe as credenciais administrativas de teste");
   const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
+    executablePath: cfg.CHROMIUM_EXECUTABLE_PATH || undefined,
     headless: true,
     args: ["--no-sandbox"],
   });
@@ -20,7 +18,7 @@ async function iniciar() {
       viewport: { width: 1440, height: 1000 },
     }),
     page = await context.newPage(),
-    base = process.env.BASE_URL || "http://127.0.0.1:8080";
+    base = cfg.BASE_URL || "http://127.0.0.1:8080";
   const erros = [];
   page.on("pageerror", (e) => erros.push(e.message));
   page.on("dialog", (d) => d.accept());
@@ -49,8 +47,8 @@ async function iniciar() {
     return r.dados;
   };
   const login = async (
-    user = process.env.APONTE_E2E_ADMIN_LOGIN,
-    senha = process.env.APONTE_E2E_ADMIN_SENHA,
+    user = cfg.APONTE_E2E_ADMIN_LOGIN,
+    senha = cfg.APONTE_E2E_ADMIN_SENHA,
   ) => {
     await ir("/entra.html");
     await page.locator("#email").fill(user);

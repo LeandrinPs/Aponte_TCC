@@ -1,0 +1,8 @@
+package com.aponte.Entity;
+
+public enum TipoSugestao {
+  NOVO_ESTABELECIMENTO,
+  ATUALIZACAO_ESTABELECIMENTO,
+  NOVO_CARDAPIO,
+  ATUALIZACAO_CARDAPIO
+}

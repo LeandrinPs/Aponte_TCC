@@ -168,6 +168,40 @@
               ><i class="bi bi-sign-turn-right" aria-hidden="true"></i> Rotas</a
             >
           </div>
+          <section
+            id="painel-rota"
+            class="painel-card"
+            aria-labelledby="rota-titulo"
+            hidden
+          >
+            <h3 id="rota-titulo">Sua rota</h3>
+            <p id="rota-destino" class="fw-semibold"></p>
+            <label for="rota-modo" class="form-label">Meio de transporte</label
+            ><select id="rota-modo" class="form-select mb-2">
+              <option value="DRIVING">🚗 Carro</option>
+              <option value="WALKING">🚶 A pé</option>
+              <option value="BICYCLING">🚲 Bicicleta</option>
+            </select>
+            <div id="rota-resumo" aria-live="polite"></div>
+            <p id="rota-status" role="status" class="small"></p>
+            <div class="acao-linha">
+              <button id="calcular-rota" type="button" class="btn btn-danger">
+                Calcular rota</button
+              ><button
+                id="limpar-rota"
+                type="button"
+                class="btn btn-outline-secondary"
+              >
+                Limpar rota</button
+              ><a
+                id="abrir-rota-google"
+                class="btn btn-outline-danger"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Abrir no Google Maps</a
+              >
+            </div>
+          </section>
           <p id="acao-status" role="status" class="small px-3"></p>
 
           <!-- Navegação das abas -->
@@ -323,19 +357,34 @@
               aria-labelledby="pills-contact-tab"
               tabindex="0"
             >
-              <div class="painel-card">
+              <section class="painel-card">
                 <h3>Sobre o estabelecimento</h3>
-
-                <div class="info-item">
-                  <i class="bi bi-shop" aria-hidden="true"></i>
-
-                  <div>
-                    <strong>Tipo de estabelecimento</strong>
-
-                    <p id="descricao-propria"></p>
-                  </div>
-                </div>
-              </div>
+                <p id="descricao-propria" class="texto-preservado"></p>
+              </section>
+              <section class="painel-card">
+                <h3>Informações complementares</h3>
+                <dl class="sobre-informacoes">
+                  <dt>Categoria principal</dt>
+                  <dd id="sobre-categoria"></dd>
+                  <dt>Outras categorias</dt>
+                  <dd id="sobre-tags"></dd>
+                  <dt>Origem das informações</dt>
+                  <dd id="sobre-origem"></dd>
+                </dl>
+              </section>
+              <section class="painel-card">
+                <h3>Contribua com a comunidade</h3>
+                <p>
+                  Encontrou alguma informação incorreta sobre este
+                  estabelecimento? Ajude-nos a manter os dados atualizados.
+                </p>
+                <a
+                  id="sugerir-alteracao"
+                  class="btn btn-outline-danger"
+                  href="/sugestoes.html"
+                  >Sugerir alteração</a
+                >
+              </section>
             </div>
           </div>
           <section class="painel-card">
@@ -383,6 +432,9 @@
     <script src="/js/vendor/bootstrap.bundle.min.js"></script>
 
     <script src="/js/mapa-exploracao.js"></script>
+    <script src="/js/sugestoes-ui.js"></script>
+    <script src="/js/comunidade-painel.js"></script>
+    <script src="/js/rotas.js"></script>
     <script src="/js/map.js"></script>
     <script
       th:if="${!#strings.isEmpty(mapsKey)}"

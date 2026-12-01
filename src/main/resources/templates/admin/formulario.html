@@ -127,6 +127,48 @@
           <p>Selecione um ponto no mapa ou informe as coordenadas acima.</p>
           <div id="mapa-cadastro" th:attr="data-map-id=${mapId}"></div>
         </div>
+        <div class="col-12">
+          <p id="endereco-status" role="status" aria-live="polite"></p>
+          <section
+            id="endereco-google"
+            class="card card-body"
+            aria-labelledby="endereco-google-titulo"
+            hidden
+          >
+            <h2 id="endereco-google-titulo" class="h5">
+              Sugestão de endereço do mapa
+            </h2>
+            <p class="small">
+              Dados do Google para consulta temporária nesta tela. Para salvar
+              um endereço próprio, utilize dados obtidos independentemente ou
+              consulte o CEP pelo ViaCEP. O número deve ser informado por você.
+            </p>
+            <div id="endereco-google-campos" class="endereco-sugerido"></div>
+            <div class="acao-linha mt-3">
+              <button
+                type="button"
+                id="usar-cep-google"
+                class="btn btn-outline-danger"
+                hidden
+              >
+                Preencher pelo ViaCEP</button
+              ><button
+                type="button"
+                id="descartar-endereco-google"
+                class="btn btn-outline-secondary"
+              >
+                Descartar sugestão
+              </button>
+            </div>
+            <div class="mt-3">
+              <img
+                src="/img/google-maps-atribuicao.svg"
+                alt="Google Maps"
+                class="google-atribuicao"
+              />
+            </div>
+          </section>
+        </div>
         <div class="col-md-6">
           <label for="categoria" class="form-label">Categoria principal</label
           ><select id="categoria" name="categoria" class="form-select"></select>
@@ -304,6 +346,8 @@
     <script src="/js/cep.js"></script>
     <script src="/js/vendor/bootstrap.bundle.min.js"></script>
     <script src="/js/admin-avisos.js"></script>
+    <script src="/js/endereco-utils.js"></script>
+    <script src="/js/admin-geocodificacao.js"></script>
     <script src="/js/admin-form.js"></script>
     <script
       th:if="${!#strings.isEmpty(mapsKey)}"

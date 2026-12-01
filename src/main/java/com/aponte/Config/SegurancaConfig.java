@@ -34,6 +34,7 @@ public class SegurancaConfig {
                         "/map.html",
                         "/testemap.html",
                         "/catalo.html",
+                        "/sugestoes.html",
                         "/forma.html",
                         "/entra.html",
                         "/oauth2/authorization/google",
