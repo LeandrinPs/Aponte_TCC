@@ -172,7 +172,7 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.painel-card a {
+.painel-card a:not(.btn) {
   color: #f1d2da;
 }
 .info-item {
@@ -339,7 +339,7 @@
     border-color: #e5e5e5;
 }
 
-#painel-restaurante .painel-card a,
+#painel-restaurante .painel-card a:not(.btn),
 #painel-restaurante .info-item i {
     color: #c52238;
 }
@@ -396,3 +396,4 @@
 #painel-restaurante .mensagem-erro {
     color: #c52238;
 }
+

@@ -59,7 +59,7 @@
 .a11y-contraste
   :is(main, #lateral-mapa, header, footer)
   :is(a, button, input, select, textarea):focus-visible {
-  outline: 3px solid #cf8800;
+  outline: 3px solid #ffffff;
   outline-offset: 3px;
 }
 .pagina-mapa .acessibilidade {
@@ -132,7 +132,7 @@ html.a11y-contraste body {
   color: #fff !important;
 }
 .a11y-contraste :is(main, header, footer, #lateral-mapa) a {
-  color: #ffe37e !important;
+  color: #ffffff !important;
 }
 .a11y-contraste :is(main, header, #lateral-mapa) :is(input, select, textarea) {
   background: #111;

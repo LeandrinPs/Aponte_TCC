@@ -104,6 +104,45 @@ a {
   border-radius: 0 8px 8px 0;
   font-size: 20px;
 }
+
+#pesquisa-local:focus {
+  outline: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+
+gmp-place-autocomplete:focus-within {
+  outline: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+
+gmp-place-autocomplete::part(input):focus {
+  outline: none;
+  box-shadow: none;
+}
+
+
+gmp-place-autocomplete::part(focus-ring) {
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+
+#btn-foco-autocomplete:focus,
+#btn-foco-autocomplete:active {
+  outline: none;
+  box-shadow: none;
+}
+
+
+.autocomplete-grupo:focus-within {
+  outline: 2px solid #e60012;
+  outline-offset: 2px;
+}
 .atalho-mapa {
   color: inherit;
   white-space: nowrap;
@@ -133,15 +172,41 @@ a {
   padding: 14px 0 3px;
   font-size: 0.85rem;
 }
-.categorias-nav > a {
+.categorias-nav > a,
+.categorias-nav .dropdown-toggle {
+  position: relative;
+  padding: 8px 0;
   color: inherit;
   text-decoration: none;
 }
+
 .categorias-nav .dropdown-toggle {
   border: 0;
   background: none;
-  color: inherit;
-  padding: 0;
+}
+
+
+.categorias-nav > a::after,
+.categorias-nav .dropdown-toggle::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background-color: #e60012;
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+
+
+.categorias-nav > a:hover::after,
+.categorias-nav > a:focus-visible::after,
+.categorias-nav > a.active::after,
+.categorias-nav .dropdown-toggle:hover::before,
+.categorias-nav .dropdown-toggle:focus-visible::before,
+.categorias-nav .dropdown-toggle.show::before {
+  transform: scaleX(1);
 }
 .dropdown-menu {
   --bs-dropdown-link-active-bg: #fcebef;
@@ -480,3 +545,4 @@ a {
   color: #a01c2e;
   background: #fff0f1;
 }
+

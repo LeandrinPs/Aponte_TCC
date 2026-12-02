@@ -88,7 +88,7 @@ public class EstabelecimentosService {
     imagens.removerSeRollback(nova);
     String antiga = foto(e, posicao);
     foto(e, posicao, nova);
-    // A primeira imagem adicionada é sempre a principal.
+    // imagem do icial
     if (e.getFotoPrincipal() == null) {
       foto(e, 1, nova);
       foto(e, posicao, null);
